@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI SEO Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0f172a;color:#f8fafc}
+.sidebar{width:230px;position:fixed;inset:0 auto 0 0;background:#111827;padding:25px 18px}
+.logo{font-size:19px;font-weight:bold;color:#34d399;margin-bottom:35px}
+.nav{display:block;color:#cbd5e1;text-decoration:none;padding:13px;margin:5px 0;border-radius:8px}
+.nav.active,.nav:hover{background:#263449;color:#34d399}
+main{margin-left:230px;padding:35px;max-width:1400px}
+h1{margin:0 0 8px}
+.muted{color:#94a3b8}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:28px 0}
+.card,.panel{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px}
+.card h2{font-size:27px;margin:12px 0 5px;color:#34d399}
+.panel{margin-bottom:20px}
+input{background:#0f172a;border:1px solid #475569;color:white;padding:12px;border-radius:7px;width:100%;margin:10px 0}
+button,.action{background:#059669;color:white;padding:11px 17px;border:0;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.action:hover{background:#047857}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+td,th{text-align:left;padding:13px 8px;border-bottom:1px solid #334155}
+th{color:#94a3b8}
+.module{display:inline-block;background:#263449;padding:14px;margin:6px;border-radius:8px;color:#d1fae5}
+@media(max-width:850px){
+.sidebar{width:100%;height:auto;position:relative}
+main{margin:0;padding:20px}
+.cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">🤖 AI SEO MANAGER</div>
+  <a class="nav active" href="#dashboard">Dashboard</a>
+  <a class="nav" href="#projects">My Projects</a>
+  <a class="nav" href="#modules">SEO Tools</a>
+  <a class="nav" href="#reports">Reports</a>
+</aside>
+
+<main id="dashboard">
+  <h1>SEO Dashboard</h1>
+  <p class="muted">Manage all your SEO projects in one place.</p>
+
+  <section class="cards">
+    <div class="card">Total Projects<h2 id="total">0</h2><span class="muted">Your websites</span></div>
+    <div class="card">SEO Audits<h2>0</h2><span class="muted">Not connected yet</span></div>
+    <div class="card">AI Agents<h2>4</h2><span class="muted">Planned modules</span></div>
+    <div class="card">Reports<h2>0</h2><span class="muted">Not connected yet</span></div>
+  </section>
+
+  <section class="panel" id="projects">
+    <h2>➕ Add SEO Project</h2>
+    <p class="muted">Enter your website domain below.</p>
+    <input id="website" type="text" placeholder="https://example.com">
+    <button onclick="addProject()">Add Website</button>
+    <p id="message" class="muted"></p>
+  </section>
+
+  <section class="panel">
+    <h2>My SEO Projects</h2>
+    <table>
+      <thead><tr><th>Website</th><th>Action</th></tr></thead>
+      <tbody id="projectList"></tbody>
+    </table>
+  </section>
+
+  <section class="panel" id="modules">
+    <h2>SEO Automation Tools</h2>
+    <div class="module">Website SEO Audit</div>
+    <div class="module">Keyword Research</div>
+    <div class="module">Content Optimization</div>
+    <div class="module">Competitor Analysis</div>
+    <div class="module">AI SEO Assistant</div>
+    <div class="module">SEO Reporting</div>
+  </section>
+
+  <section class="panel" id="reports">
+    <h2>Reports</h2>
+    <p class="muted">Google Search Console and Analytics integrations will be added in a future phase.</p>
+  </section>
+</main>
+
+<script>
+let projects = JSON.parse(localStorage.getItem("seoProjects") || "[]");
+
+function renderProjects(){
+  document.getElementById("total").textContent=projects.length;
+  const list=document.getElementById("projectList");
+  list.innerHTML="";
+  projects.forEach((site,index)=>{
+    const row=document.createElement("tr");
+    const name=document.createElement("td");
+    name.textContent=site;
+    const action=document.createElement("td");
+    const link=document.createElement("a");
+    link.className="action";
+    link.textContent="PageSpeed Test";
+    link.href="https://pagespeed.web.dev/analysis?url="+encodeURIComponent(site);
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    const remove=document.createElement("button");
+    remove.textContent="Remove";
+    remove.style.marginLeft="8px";
+    remove.onclick=()=>{projects.splice(index,1);saveProjects();};
+    action.append(link,remove);
+    row.append(name,action);
+    list.append(row);
+  });
+}
+
+function saveProjects(){
+  localStorage.setItem("seoProjects",JSON.stringify(projects));
+  renderProjects();
+}
+
+function addProject(){
+  let value=document.getElementById("website").value.trim();
+  const message=document.getElementById("message");
+  try{
+    const url=new URL(value);
+    if(!["http:","https:"].includes(url.protocol)) throw new Error();
+    value=url.origin;
+    if(projects.includes(value)){
+      message.textContent="Website already added.";
+      return;
+    }
+    projects.push(value);
+    saveProjects();
+    document.getElementById("website").value="";
+    message.textContent="Website added successfully!";
+  }catch(e){
+    message.textContent="Please enter a valid website URL.";
+  }
+}
+renderProjects();
+</script>
+</body>
+</html>
